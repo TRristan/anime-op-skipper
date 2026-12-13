@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/TRristan/anime-op-skipper/releases/latest/download/anime-op-skipper.zip">
-    <img alt="Descargar la extensión (ZIP)" src="https://img.shields.io/badge/%E2%AC%87%20Descargar%20la%20extensi%C3%B3n-ZIP-ff5c8a?style=for-the-badge">
+    <img alt="Descargar la extensión (ZIP)" src="https://img.shields.io/badge/Descargar%20la%20extensi%C3%B3n-ZIP-ff5c8a?style=for-the-badge&logo=googlechrome&logoColor=white">
   </a>
   <br><sub>Luego sigue los pasos de <a href="#-cómo-agregar-la-extensión-a-chrome">cómo agregarla a Chrome</a> (2 minutos, sin git).</sub>
 </p>
