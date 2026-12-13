@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Anime OP Skipper</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="logo"><img src="icons/mark-white.svg" alt="" width="36" height="36"></div>
+    <div class="brand">
+      <h1>Anime OP Skipper</h1>
+      <p>Openings · Maratón · Relleno · AniList</p>
+    </div>
+    <label class="switch big" title="Activar / desactivar la extensión">
+      <input type="checkbox" data-setting="enabled">
+      <span></span>
+    </label>
+  </header>
+
+  <main>
+    <section class="card now" id="status">
+      <div class="now-head">
+        <div class="now-title">
+          <span class="eyebrow">Viendo ahora</span>
+          <strong id="series">—</strong>
+          <span class="sub" id="mal">—</span>
+        </div>
+        <div class="ep"><span>EP</span><b id="episode">—</b></div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><span class="k">⏭ Saltos</span><span class="v" id="intervals">—</span></div>
+        <div class="row"><span class="k" title="Datos de AnimeFillerList.com: clasificación de fans, episodio por episodio">🍥 Relleno <span class="src">AnimeFillerList</span></span><span class="v" id="filler">—</span></div>
+        <div class="row hidden" id="listRow"><span class="k">🔗 Tu AniList</span><span class="v" id="list">—</span></div>
+      </div>
+      <p class="msg" id="msg"></p>
+    </section>
+
+    <div class="actions">
+      <button id="skipNow" class="btn primary">⏩ Saltar <span class="muted-in">+<span id="skipSecs">85</span>s</span><kbd>Alt+S</kbd></button>
+      <button id="nextEp" class="btn secondary">⏭ Siguiente ep.</button>
+    </div>
+
+    <details id="fix" class="fix">
+      <summary>¿Anime o episodio incorrecto? <b>Corregir</b></summary>
+      <form id="overrideForm">
+        <div class="two">
+          <label>ID de MyAnimeList
+            <input id="malInput" type="number" min="1" placeholder="52991">
+          </label>
+          <label>Episodio real
+            <input id="epInput" type="number" min="1" placeholder="5">
+          </label>
+        </div>
+        <div class="btns">
+          <button type="submit" class="btn small primary">Guardar</button>
+          <button type="button" id="clearMal" class="btn small">Quitar ID</button>
+          <button type="button" id="refresh" class="btn small">Reintentar</button>
+        </div>
+        <p class="hint">El ID está en la URL de MyAnimeList: myanimelist.net/anime/<b>52991</b>/… Se recuerda para toda la serie; el episodio se guarda como desfase (útil si la web numera las temporadas de forma continua).</p>
+      </form>
+    </details>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="t-skip">⏭ Saltos</button>
+      <button class="tab" data-tab="t-marathon">🏃 Maratón</button>
+      <button class="tab" data-tab="t-filler">🍥 Relleno</button>
+      <button class="tab" data-tab="t-anilist">🔗 AniList</button>
+    </nav>
+
+    <section class="card settings panel active" id="t-skip">
+      <label class="toggle"><span>Saltar openings</span><input type="checkbox" data-setting="skipOp"></label>
+      <label class="toggle"><span>Saltar endings</span><input type="checkbox" data-setting="skipEd"></label>
+      <label class="toggle"><span>Saltar resúmenes</span><input type="checkbox" data-setting="skipRecap"></label>
+      <label class="toggle"><span>Pulsar los botones "Saltar intro" de la web</span><input type="checkbox" data-setting="autoClickButtons"></label>
+      <label class="toggle"><span>Usar la base de datos de AniSkip</span><input type="checkbox" data-setting="useAniSkip"></label>
+      <label class="toggle"><span>Recordar mi salto manual si no hay datos</span><input type="checkbox" data-setting="learn"></label>
+      <label class="toggle"><span>Mostrar aviso al saltar</span><input type="checkbox" data-setting="notify"></label>
+      <label class="num"><span>Segundos del salto manual</span><input type="number" min="10" max="300" data-setting="manualSkipSeconds"></label>
+    </section>
+
+    <section class="card settings panel" id="t-marathon">
+      <p class="lead">Al empezar el ending pasa solo al siguiente episodio, con una cuenta atrás que puedes cancelar.</p>
+      <label class="toggle"><span>Activar modo maratón</span><input type="checkbox" data-setting="marathon"></label>
+      <label class="num"><span>Cuenta atrás (segundos)</span><input type="number" min="1" max="30" data-setting="marathonCountdown"></label>
+      <p class="hint">Esc o "Cancelar" para quedarte en el episodio. Al cambiar de página, Chrome sale de pantalla completa.</p>
+    </section>
+
+    <section class="card settings panel" id="t-filler">
+      <p class="lead">Datos de <a href="https://www.animefillerlist.com" target="_blank">AnimeFillerList</a> (clasificación hecha por fans). Se salta el episodio entero; los mixtos solo se avisan.</p>
+      <label class="toggle"><span>Avisar si el episodio o el anime tiene relleno</span><input type="checkbox" data-setting="fillerWarn"></label>
+      <label class="toggle"><span>Saltar episodios de relleno automáticamente</span><input type="checkbox" data-setting="skipFiller"></label>
+      <label class="num"><span>Avisar si hay más de este % de relleno</span><input type="number" min="1" max="100" data-setting="fillerWarnPercent"></label>
+    </section>
+
+    <section class="card settings panel" id="t-anilist">
+      <div id="anilist">
+        <div id="alConnected" class="hidden">
+          <div class="user"><img id="alAvatar" alt="" width="34" height="34"><div><span class="sub">Conectado como</span><a id="alUser" target="_blank"></a></div>
+            <button type="button" id="alDisconnect" class="btn small">Desconectar</button></div>
+          <label class="toggle"><span>Actualizar mi progreso al terminar cada episodio</span><input type="checkbox" data-setting="anilistSync"></label>
+          <p class="hint">Cuenta como visto al llegar al ending (o al 85 %) si has reproducido al menos el 30 %. Nunca baja tu progreso.</p>
+        </div>
+
+        <div id="alSetup" class="hidden">
+          <p class="lead">Conecta tu cuenta para marcar automáticamente en tu lista los episodios que ves.</p>
+          <ol class="steps">
+            <li>Abre <a href="https://anilist.co/settings/developer" target="_blank">anilist.co/settings/developer</a> → <b>Create New Client</b>.</li>
+            <li>Nombre: el que quieras. En <b>Redirect URL</b> pega esta:
+              <div class="copy"><code id="alRedirect"></code><button type="button" id="alCopy" class="btn small">Copiar</button></div>
+            </li>
+            <li>Guarda, copia el <b>Client ID</b> (un número) aquí y pulsa Conectar.</li>
+          </ol>
+          <div class="inline">
+            <input id="alClientId" type="text" inputmode="numeric" placeholder="Client ID">
+            <button type="button" id="alConnect" class="btn primary">Conectar</button>
+          </div>
+        </div>
+        <p class="msg" id="alMsg"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Tiempos de <a href="https://aniskip.com" target="_blank">AniSkip</a> · títulos vía <a href="https://anilist.co" target="_blank">AniList</a> / <a href="https://jikan.moe" target="_blank">Jikan</a></footer>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

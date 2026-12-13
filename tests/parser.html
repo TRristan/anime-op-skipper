@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tests parser</title></head>
+<body><pre id="out"></pre>
+<script src="../anime-op-skipper/shared.js"></script>
+<script>
+const cases = [
+  ['Watch Frieren: Beyond Journey\'s End Episode 5 - Phantoms of the Dead | Crunchyroll', 'Frieren: Beyond Journey\'s End', 5],
+  ['Frieren - Episodio 12 - AnimeFLV', 'Frieren', 12],
+  ['Ver Jujutsu Kaisen 2nd Season Capítulo 3 Sub Español Online', 'Jujutsu Kaisen 2nd Season', 3],
+  ['One Piece - 1071 - Sub Español', 'One Piece', 1071],
+  ['AnimeFLV | Kimetsu no Yaiba 7', 'Kimetsu no Yaiba', 7],
+  ['Spy x Family S02E04 1080p', 'Spy x Family', 4],
+  ['Re:Zero - Starting Life in Another World - Ep. 15', 'Re:Zero Starting Life in Another World', 15],
+  ['Assistir Chainsaw Man Episódio 8 Legendado', 'Chainsaw Man', 8],
+  ['Bocchi the Rock! #10', 'Bocchi the Rock!', 10],
+  ['YouTube', null, null],
+];
+const urls = [
+  ['https://www3.animeflv.net/ver/sousou-no-frieren-5', 'sousou no frieren', 5],
+  ['https://jkanime.net/sousou-no-frieren/5/', 'sousou no frieren', 5],
+  ['https://example.com/watch/one-piece-episode-1071', 'one piece', 1071],
+  ['https://example.com/page/2', null, null],
+];
+let out = [], fails = 0;
+for (const [t, s, e] of cases) {
+  const r = AOS.parseAnimeTitle(t);
+  const ok = s === null ? r === null : r && r.series === s && r.episode === e;
+  if (!ok) fails++;
+  out.push((ok ? 'OK  ' : 'FAIL') + ' title ' + JSON.stringify(t) + ' -> ' + JSON.stringify(r));
+}
+for (const [u, s, e] of urls) {
+  const r = AOS.parseAnimeUrl(u);
+  const ok = s === null ? r === null : r && r.series === s && r.episode === e;
+  if (!ok) fails++;
+  out.push((ok ? 'OK  ' : 'FAIL') + ' url ' + u + ' -> ' + JSON.stringify(r));
+}
+out.unshift('FALLOS: ' + fails);
+document.getElementById('out').textContent = out.join('\n');
+window.__result = out.join('\n');
+</script></body></html>

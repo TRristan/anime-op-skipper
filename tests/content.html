@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Sousou no Frieren Episodio 5 - AnimeFLV</title>
+</head>
+<body>
+<h2>Prueba del content script</h2>
+<video id="v" width="480" height="270"></video>
+<button id="skipBtn" style="display:none">Skip Intro</button>
+<button id="other">Siguiente episodio</button>
+<pre id="out"></pre>
+<script>
+// ---- chrome.* simulado ----
+window.__log = [];
+window.__listeners = [];
+const STATE = { token: 1, status: 'ok', info: { series: 'Sousou no Frieren', episode: 5 }, episode: 5,
+  mal: { malId: 52991, title: 'Frieren' },
+  intervals: [
+    { type: 'op', start: 153.346, end: 243.346, episodeLength: 1469.97, source: 'aniskip' },
+    { type: 'op', start: 10, end: 100, episodeLength: 1300, source: 'aniskip' },   // envío con otra duración: debe ignorarse
+    { type: 'ed', start: 1370, end: 1460, episodeLength: 1471, source: 'aniskip' }
+  ] };
+window.chrome = {
+  runtime: {
+    sendMessage: async msg => { __log.push(msg); return msg.type === 'getState' || msg.type === 'pageInfo' ? STATE : true; },
+    onMessage: { addListener: f => __listeners.push(f) }
+  },
+  storage: {
+    sync: { get: async () => ({}) },
+    onChanged: { addListener: () => {} }
+  }
+};
+// ---- vídeo simulado (1470 s) ----
+const v = document.getElementById('v');
+let t = 0;
+Object.defineProperty(v, 'duration', { get: () => 1470 });
+Object.defineProperty(v, 'readyState', { get: () => 4 });
+Object.defineProperty(v, 'paused', { get: () => false });
+Object.defineProperty(v, 'currentTime', { get: () => t, set: x => { t = x; } });
+document.getElementById('skipBtn').addEventListener('click', () => __log.push({ clicked: 'skipBtn' }));
+document.getElementById('other').addEventListener('click', () => __log.push({ clicked: 'other' }));
+</script>
+<script src="../anime-op-skipper/shared.js"></script>
+<script src="../anime-op-skipper/content.js"></script>
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tick = at => { t = at; v.dispatchEvent(new Event('timeupdate')); return t; };
+window.__runTests = async () => {
+  const res = [];
+  const check = (name, ok, extra) => res.push((ok ? 'OK   ' : 'FAIL ') + name + (extra !== undefined ? ' -> ' + JSON.stringify(extra) : ''));
+  await sleep(1500); // deja que se registre el vídeo y llegue el estado
+
+  check('pageInfo detectado del <title>', __log.some(m => m.type === 'pageInfo' && m.info && m.info.series === 'Sousou no Frieren' && m.info.episode === 5),
+        __log.find(m => m.type === 'pageInfo'));
+  check('antes del OP no salta', tick(100) === 100);
+  check('dentro del OP salta al final del OP', tick(160) === 243.346, t);
+  check('si vuelvo atrás al OP no vuelve a saltar', tick(170) === 170);
+  check('ED desactivado por defecto: no salta', tick(1380) === 1380);
+
+  // salto manual (Alt+S)
+  t = 500; __listeners.forEach(f => f({ type: 'manualSkip' }));
+  check('salto manual +85s', t === 585, t);
+
+  // botón "Skip Intro" de la web
+  document.getElementById('skipBtn').style.display = '';
+  await sleep(900);
+  check('pulsa el botón "Skip Intro"', __log.some(m => m.clicked === 'skipBtn'));
+  check('no pulsa otros botones', !__log.some(m => m.clicked === 'other'));
+
+  // nuevo estado (otro episodio) => se resetea la memoria de saltos
+  __listeners.forEach(f => f({ type: 'state', state: Object.assign({}, STATE, { token: 2 }) }));
+  check('tras nuevo estado vuelve a saltar el OP', tick(200) === 243.346, t);
+
+  check('se muestra aviso en pantalla', [...document.body.children].some(e => /Saltado opening|Pulsado/.test(e.textContent)));
+  const fails = res.filter(r => r.startsWith('FAIL')).length;
+  return 'FALLOS: ' + fails + '\n' + res.join('\n');
+};
+</script>
+</body></html>

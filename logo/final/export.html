@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Chispa · exportar y revisar</title>
+<style>
+  body { margin: 0; padding: 20px; font: 13px system-ui, sans-serif; background: #f4f4f7; color: #111; }
+  .row { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .row.dark { background: #0f0f1a; color: #ccc; }
+  figure { margin: 0; text-align: center; font-size: 10px; color: #888; }
+  canvas { display: block; }
+  canvas.zoom { image-rendering: pixelated; }
+</style></head>
+<body>
+<div class="row" id="light"></div>
+<div class="row dark" id="dark"></div>
+<div class="row" id="zoom"></div>
+<script>
+// Tamaño -> archivo de origen (la versión pequeña para 16 y 32 px).
+const SIZES = { 16: 'chispa-icon-small.svg', 32: 'chispa-icon-small.svg', 48: 'chispa-icon.svg', 128: 'chispa-icon.svg' };
+const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+window.__pngs = {};
+window.__ready = (async () => {
+  for (const [size, file] of Object.entries(SIZES)) {
+    const img = await load(file);
+    const c = document.createElement('canvas');
+    c.width = c.height = +size;
+    c.getContext('2d').drawImage(img, 0, 0, +size, +size);
+    __pngs[size] = c.toDataURL('image/png').split(',')[1];
+    for (const id of ['light', 'dark']) {
+      const f = document.createElement('figure');
+      const copy = document.createElement('canvas'); copy.width = copy.height = +size;
+      copy.getContext('2d').drawImage(c, 0, 0);
+      f.append(copy, Object.assign(document.createElement('figcaption'), { textContent: size + ' px' }));
+      document.getElementById(id).append(f);
+    }
+    if (+size <= 48) { // ampliación pixelada para ver los píxeles reales
+      const z = document.createElement('canvas'); z.className = 'zoom'; z.width = z.height = 128;
+      const ctx = z.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, 128, 128);
+      const f = document.createElement('figure');
+      f.append(z, Object.assign(document.createElement('figcaption'), { textContent: size + ' px ×' + (128 / size) }));
+      document.getElementById('zoom').append(f);
+    }
+  }
+  return Object.fromEntries(Object.entries(__pngs).map(([k, v]) => [k, v.length]));
+})();
+</script>
+</body></html>

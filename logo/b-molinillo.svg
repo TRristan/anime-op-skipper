@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- B · Molinillo: cinco "play" girando forman una flor de sakura en movimiento (maratón) -->
+  <g fill="#000" stroke="#000" stroke-width="12" stroke-linejoin="round">
+    <path id="p" d="M104 44 L104 96 L150 70 Z"/>
+    <use href="#p" transform="rotate(72 128 128)"/>
+    <use href="#p" transform="rotate(144 128 128)"/>
+    <use href="#p" transform="rotate(216 128 128)"/>
+    <use href="#p" transform="rotate(288 128 128)"/>
+  </g>
+</svg>

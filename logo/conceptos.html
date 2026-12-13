@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Anime OP Skipper · conceptos de logo</title>
+<style>
+  body { margin: 0; padding: 24px; font: 14px/1.4 system-ui, sans-serif; background: #f4f4f7; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  .concept { background: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; }
+  .concept.rec { outline: 3px solid #ff5c8a; }
+  .big img { width: 160px; height: 160px; display: block; }
+  .name { font-weight: 800; font-size: 16px; }
+  .idea { color: #555; margin: 2px 0 10px; }
+  .sizes { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .sizes figure { margin: 0; text-align: center; font-size: 10px; color: #888; }
+  .dark { background: #14141f; padding: 6px; border-radius: 8px; }
+  .dark img { filter: invert(1); }
+  .color { background: #14141f; padding: 6px; border-radius: 8px; }
+  .tag { display: inline-block; background: #ff5c8a; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+  img.pix { image-rendering: auto; }
+</style></head>
+<body>
+<h1>Anime OP Skipper · 3 conceptos (negro primero)</h1>
+<div id="list"></div>
+<script>
+const C = [
+  ['a-anillo.svg', 'A · Anillo', 'La línea de tiempo del episodio con un trozo recortado (el opening) y el play: “le falta el OP”. Riesgo: se parece a un play genérico.'],
+  ['b-molinillo.svg', 'B · Molinillo', 'Cinco “play” girando forman una flor de sakura en movimiento: anime + maratón.'],
+  ['c-chispa.svg', 'C · Chispa', 'El símbolo ⏭ con la barra final convertida en un destello anime: “salta a lo bueno”. Se lee como “saltar” al instante.', true]
+];
+const list = document.getElementById('list');
+for (const [f, name, idea, rec] of C) {
+  const sizes = [128, 64, 48, 32, 24, 16];
+  list.insertAdjacentHTML('beforeend', `
+  <div class="concept${rec ? ' rec' : ''}">
+    <div class="big"><img src="${f}"></div>
+    <div>
+      <div class="name">${name}${rec ? '<span class="tag">recomendado</span>' : ''}</div>
+      <div class="idea">${idea}</div>
+      <div class="sizes">
+        ${sizes.map(s => `<figure><img src="${f}" width="${s}" height="${s}"><figcaption>${s}px</figcaption></figure>`).join('')}
+        ${[48, 16].map(s => `<figure><div class="dark"><img src="${f}" width="${s}" height="${s}"></div><figcaption>invertido ${s}</figcaption></figure>`).join('')}
+      </div>
+    </div>
+  </div>`);
+}
+</script>
+<div style="background:#fff;border-radius:14px;padding:16px 18px;display:flex;gap:18px;align-items:center">
+  <div style="width:128px;height:128px;border-radius:30px;background:linear-gradient(135deg,#ff5c8a,#8b5cf6);display:grid;place-items:center">
+    <img src="c-chispa.svg" width="96" height="96" style="filter:invert(1)">
+  </div>
+  <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#ff5c8a,#8b5cf6);display:grid;place-items:center">
+    <img src="c-chispa.svg" width="36" height="36" style="filter:invert(1)">
+  </div>
+  <div style="color:#555">Muestra de color para C (rosa → violeta sobre el fondo oscuro del panel).<br>El color definitivo se decide en el kit.</div>
+</div>
+</body></html>

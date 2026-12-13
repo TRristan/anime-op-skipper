@@ -1,0 +1,11 @@
+# Configuración local del editor / Claude
+.claude/
+
+# Páginas descargadas de AnimeFillerList para las pruebas (contenido de terceros):
+# se generan con tests/fetch-fixtures.ps1
+tests/fixtures/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

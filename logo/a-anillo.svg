@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- A · Anillo: la línea de tiempo del episodio con el opening recortado + play -->
+  <path d="M214.45 96.53 A92 92 0 1 1 112.03 37.40" fill="none" stroke="#000" stroke-width="28" stroke-linecap="round"/>
+  <path d="M108 90 L108 166 L170 128 Z" fill="#000" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+</svg>

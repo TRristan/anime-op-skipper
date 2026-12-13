@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Prueba background</title></head>
+<body><pre id="out"></pre>
+<script>
+// ---- chrome.* simulado para el service worker ----
+const mkArea = () => {
+  const data = {};
+  return {
+    data,
+    get: async k => {
+      if (k === null) return Object.assign({}, data);
+      const keys = Array.isArray(k) ? k : [k];
+      const r = {}; keys.forEach(x => { if (x in data) r[x] = JSON.parse(JSON.stringify(data[x])); }); return r;
+    },
+    set: async o => { Object.assign(data, JSON.parse(JSON.stringify(o))); },
+    remove: async k => { delete data[k]; }
+  };
+};
+window.__onMessage = null;
+window.__broadcasts = [];
+window.importScripts = () => {};
+window.chrome = {
+  storage: { local: mkArea(), session: mkArea(), sync: mkArea(), onChanged: { addListener: () => {} } },
+  runtime: { onMessage: { addListener: f => { __onMessage = f; } } },
+  tabs: { sendMessage: async (id, m) => { __broadcasts.push(m); }, onRemoved: { addListener: () => {} }, query: async () => [] },
+  commands: { onCommand: { addListener: () => {} } }
+};
+// AnimeFillerList no permite CORS desde una página normal (la extensión sí, por host_permissions):
+// en la prueba se sirve desde tests/fixtures.
+const realFetch = window.fetch.bind(window);
+window.fetch = (url, opts) => {
+  const m = /animefillerlist\.com\/shows(?:\/([^/?#]+))?$/.exec(String(url));
+  if (m) return realFetch(m[1] ? 'fixtures/' + m[1] + '.html' : 'fixtures/shows.html');
+  return realFetch(url, opts);
+};
+window.call =(msg, tabId = 7) => new Promise(res => __onMessage(msg, { tab: { id: tabId } }, res));
+</script>
+<script src="../anime-op-skipper/shared.js"></script>
+<script src="../anime-op-skipper/background.js"></script>
+</body></html>

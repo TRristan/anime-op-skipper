@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- C · Chispa: ⏭ donde la barra final es el destello anime: "salta a lo bueno" -->
+  <g transform="translate(-6 0)">
+    <g fill="#000" stroke="#000" stroke-width="12" stroke-linejoin="round">
+      <path d="M38 82 L38 174 L100 128 Z"/>
+      <path d="M104 82 L104 174 L166 128 Z"/>
+    </g>
+    <path d="M210 66 Q216 120 240 128 Q216 136 210 190 Q204 136 180 128 Q204 120 210 66 Z" fill="#000"/>
+  </g>
+</svg>

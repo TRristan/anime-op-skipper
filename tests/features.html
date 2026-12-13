@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Naruto Episodio 101 - AnimeFLV</title>
+</head>
+<body>
+<h2>Prueba: modo maratón + relleno</h2>
+<video id="v" width="480" height="270"></video>
+<button id="nextBtn">Siguiente episodio</button>
+<button id="pager">Siguiente</button>
+<script>
+window.__log = [];
+window.__listeners = [];
+window.__settings = { marathon: true, marathonCountdown: 1, skipFiller: location.search.includes('skipFiller'), fillerWarn: true };
+window.__state = { token: 1, status: 'ok', info: { series: 'Naruto', episode: 101 }, episode: 101,
+  mal: { malId: 20, title: 'Naruto' },
+  intervals: [{ type: 'op', start: 90, end: 180, episodeLength: 1420, source: 'aniskip' },
+              { type: 'ed', start: 1290, end: 1380, episodeLength: 1420, source: 'aniskip' }],
+  filler: null };
+window.chrome = {
+  runtime: {
+    sendMessage: async msg => { __log.push(msg); return msg.type === 'getState' || msg.type === 'pageInfo' ? __state : true; },
+    onMessage: { addListener: f => __listeners.push(f) }
+  },
+  storage: { sync: { get: async () => ({ settings: __settings }) }, onChanged: { addListener: () => {} } }
+};
+const v = document.getElementById('v');
+let t = 0, paused = false;
+Object.defineProperty(v, 'duration', { get: () => 1420 });
+Object.defineProperty(v, 'readyState', { get: () => 4 });
+Object.defineProperty(v, 'paused', { get: () => paused });
+Object.defineProperty(v, 'currentTime', { get: () => t, set: x => { t = x; } });
+document.getElementById('nextBtn').addEventListener('click', () => __log.push({ clicked: 'nextBtn' }));
+document.getElementById('pager').addEventListener('click', () => __log.push({ clicked: 'pager' }));
+</script>
+<script src="../anime-op-skipper/shared.js"></script>
+<script src="../anime-op-skipper/content.js"></script>
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tick = at => { t = at; v.dispatchEvent(new Event('timeupdate')); return t; };
+const bannerText = () => [...document.body.children].filter(e => e.style && e.style.borderLeft).map(e => e.innerText).join(' / ');
+const clickBanner = label => { const b = [...document.querySelectorAll('button')].find(b => b.textContent === label); b && b.click(); return !!b; };
+const push = s => __listeners.forEach(f => f({ type: 'state', state: s }));
+
+window.__runTests = async () => {
+  const res = [];
+  const check = (name, ok, extra) => res.push((ok ? 'OK   ' : 'FAIL ') + name + (extra !== undefined ? ' -> ' + JSON.stringify(extra) : ''));
+  await sleep(1300);
+
+  // ---- utilidades ----
+  const R = AOS.replaceEpisodeInUrl;
+  check('URL /ver/naruto-101 -> 102', R('https://x.net/ver/naruto-101', 101, 102) === 'https://x.net/ver/naruto-102');
+  check('URL /naruto/101/ -> 106', R('https://x.net/naruto/101/', 101, 106) === 'https://x.net/naruto/106/');
+  check('URL ?ep=5 -> 6', R('https://x.net/watch?ep=5', 5, 6) === 'https://x.net/watch?ep=6');
+  check('URL con id (?ep=12345) no se toca', R('https://x.net/watch/naruto-677?ep=12345', 5, 6) === null);
+  check('URL no confunde 1 con 101', R('https://x.net/s1/naruto-101', 1, 2) === 'https://x.net/s2/naruto-101');
+
+  const idx = AOS.parseFillerIndex(await (await fetch('fixtures/shows.html')).text());
+  check('índice AnimeFillerList', idx.length > 300 && idx.some(s => s.slug === 'naruto' && s.name === 'Naruto'), idx.length);
+  const page = AOS.parseFillerPage(await (await fetch('fixtures/naruto.html')).text());
+  const sum = AOS.fillerSummary(page.types, 101);
+  check('página Naruto: título', page.title === 'Naruto', page.title);
+  check('Naruto ep 101 = relleno, siguiente canon 107', sum.epType === 'f' && sum.nextCanon === 107, sum);
+  check('Naruto ep 31 = canon', AOS.fillerSummary(page.types, 31).epType === 'c');
+  check('variantes de nombre', AOS.nameVariants('Bleach: TYBW (Bleach: Sennen Kessen-hen)').includes('bleach sennen kessen hen'));
+
+  // ---- modo maratón ----
+  __log.length = 0;
+  tick(1000);
+  check('antes del ending no hay maratón', !/Maratón/.test(bannerText()));
+  tick(1291);
+  check('al empezar el ending aparece la cuenta atrás', /Maratón: siguiente episodio en 1 s/.test(bannerText()), bannerText());
+  check('el ending NO se salta mientras tanto (maratón tiene prioridad)', t === 1291);
+  await sleep(1300);
+  check('tras la cuenta atrás pide ir al siguiente', __log.some(m => m.type === 'navigate' && m.target === 'next'), __log.filter(m => m.type === 'navigate'));
+  __log.length = 0;
+  tick(1295);
+  check('no se repite en el mismo episodio', !__log.some(m => m.type === 'navigate') && !/Maratón/.test(bannerText()));
+
+  // Cancelar
+  push(Object.assign({}, __state, { token: 2 }));
+  tick(1291);
+  const cancelled = clickBanner('Cancelar');
+  await sleep(1300);
+  check('Cancelar detiene el cambio de episodio', cancelled && !__log.some(m => m.type === 'navigate'));
+
+  // Sin datos del ending: al terminar el vídeo
+  push(Object.assign({}, __state, { token: 3, intervals: [] }));
+  __log.length = 0;
+  v.dispatchEvent(new Event('ended'));
+  await sleep(1300);
+  check('sin ending conocido: salta al terminar el vídeo', __log.some(m => m.type === 'navigate' && m.target === 'next'));
+
+  // ---- relleno ----
+  const filler = Object.assign({ show: 'Naruto', slug: 'naruto' }, sum);
+  push(Object.assign({}, __state, { token: 4, filler }));
+  await sleep(100);
+  check('aviso de episodio de relleno', /episodio 101 es RELLENO · siguiente canon: 107/.test(bannerText()) && /Naruto: \d+% de relleno/.test(bannerText()), bannerText());
+  clickBanner('Cerrar');
+
+  // Maratón + saltar relleno: va directo al canon
+
+  // Saltar relleno automáticamente (la URL de prueba no tiene número => pulsa "Siguiente episodio")
+  return { res, fails: res.filter(r => r.startsWith('FAIL')).length };
+};
+
+// Segunda fase: recarga con skipFiller activado
+window.__runSkipFiller = async () => {
+  const res = [];
+  const check = (name, ok, extra) => res.push((ok ? 'OK   ' : 'FAIL ') + name + (extra !== undefined ? ' -> ' + JSON.stringify(extra) : ''));
+  await sleep(1300);
+  const page = AOS.parseFillerPage(await (await fetch('fixtures/naruto.html')).text());
+  const filler = Object.assign({ show: 'Naruto', slug: 'naruto' }, AOS.fillerSummary(page.types, 101));
+  __log.length = 0;
+  push(Object.assign({}, __state, { token: 10, filler }));
+  await sleep(100);
+  check('cuenta atrás para saltar el relleno', /RELLENO\. Saltando al 107/.test(bannerText()), bannerText());
+  await sleep(5300);
+  check('sin número en la URL pulsa el botón "Siguiente episodio"', __log.some(m => m.clicked === 'nextBtn'), __log);
+  check('no pulsa el botón genérico "Siguiente"', !__log.some(m => m.clicked === 'pager'));
+
+  // maratón con skipFiller: estando en un canon justo antes de relleno, va al canon
+  __log.length = 0;
+  const f96 = Object.assign({ show: 'Naruto', slug: 'naruto' }, AOS.fillerSummary(page.types, 96));
+  push(Object.assign({}, __state, { token: 11, episode: 96, info: { series: 'Naruto', episode: 96 }, filler: f96 }));
+  await sleep(100); clickBanner('Cerrar');
+  t = 0; tick(1291);
+  check('ep 96 + maratón: salta el 97 (relleno) y va al 98', f96.nextCanon === 98 && /Maratón: episodio 98 \(saltando relleno\)/.test(bannerText()), { next: f96.nextCanon, banner: bannerText() });
+  return { res, fails: res.filter(r => r.startsWith('FAIL')).length };
+};
+</script>
+</body></html>

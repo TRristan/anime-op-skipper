@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Prueba AniList</title></head>
+<body>
+<script>
+// ---- chrome.* simulado ----
+const mkArea = () => {
+  const data = {};
+  return {
+    data,
+    get: async k => {
+      if (k === null) return Object.assign({}, data);
+      const keys = Array.isArray(k) ? k : [k];
+      const r = {}; keys.forEach(x => { if (x in data) r[x] = JSON.parse(JSON.stringify(data[x])); }); return r;
+    },
+    set: async o => { Object.assign(data, JSON.parse(JSON.stringify(o))); },
+    remove: async k => { delete data[k]; }
+  };
+};
+window.__onMessage = null;
+window.__authUrl = null;
+window.importScripts = () => {};
+window.chrome = {
+  storage: { local: mkArea(), session: mkArea(), sync: mkArea(), onChanged: { addListener: () => {} } },
+  runtime: { onMessage: { addListener: f => { __onMessage = f; } } },
+  tabs: { sendMessage: async () => {}, onRemoved: { addListener: () => {} }, query: async () => [] },
+  commands: { onCommand: { addListener: () => {} } },
+  identity: {
+    getRedirectURL: () => 'https://abcdefghijklmnop.chromiumapp.org/',
+    launchWebAuthFlow: async ({ url }) => { __authUrl = url; return 'https://abcdefghijklmnop.chromiumapp.org/#access_token=TEST_TOKEN&token_type=Bearer&expires_in=31536000'; }
+  }
+};
+
+// ---- API de AniList simulada (con cuenta) ----
+window.__list = {};          // mediaId -> { status, progress }
+window.__mutations = [];
+const MEDIA = { 20: { id: 20, episodes: 220, title: { romaji: 'Naruto', english: 'Naruto' } },
+                52991: { id: 154587, episodes: 28, title: { romaji: 'Sousou no Frieren', english: 'Frieren' } } };
+window.fetch = async (url, opts) => {
+  const body = JSON.parse(opts.body);
+  const auth = opts.headers && opts.headers.Authorization;
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  if (auth !== 'Bearer TEST_TOKEN') return json({ errors: [{ message: 'Invalid token' }] }, 401);
+  if (/Viewer/.test(body.query)) return json({ data: { Viewer: { id: 1, name: 'TestUser', siteUrl: 'https://anilist.co/user/TestUser', avatar: { medium: '' } } } });
+  if (/SaveMediaListEntry/.test(body.query)) {
+    const { m, p, s } = body.variables;
+    __mutations.push(body.variables);
+    __list[m] = { status: s, progress: p };
+    return json({ data: { SaveMediaListEntry: { progress: p, status: s } } });
+  }
+  if (/mediaListEntry/.test(body.query)) {
+    const media = MEDIA[body.variables.id];
+    return json({ data: { Media: media ? Object.assign({}, media, { mediaListEntry: __list[media.id] || null }) : null } });
+  }
+  return json({ errors: [{ message: 'unexpected' }] }, 400);
+};
+window.call = (msg, tabId = 7) => new Promise(res => __onMessage(msg, { tab: { id: tabId } }, res));
+window.setTab = (tabId, st) => chrome.storage.session.set({ ['tab_' + tabId]: st });
+</script>
+<script src="../anime-op-skipper/shared.js"></script>
+<script src="../anime-op-skipper/background.js"></script>
+<script>
+window.__runTests = async () => {
+  const res = [];
+  const check = (name, ok, extra) => res.push((ok ? 'OK   ' : 'FAIL ') + name + (extra !== undefined ? ' -> ' + JSON.stringify(extra) : ''));
+  const naruto = ep => ({ token: 1, status: 'ok', info: { series: 'Naruto', episode: ep }, episode: ep, mal: { malId: 20, title: 'Naruto' }, intervals: [] });
+
+  let s = await call({ type: 'anilistStatus' });
+  check('sin conectar al principio', s.connected === false && s.redirectUrl.endsWith('.chromiumapp.org/'), s);
+  check('sin cuenta: "watched" no hace nada', (await call({ type: 'watched' })).skipped !== undefined);
+
+  const bad = await call({ type: 'anilistConnect', clientId: 'abc' });
+  check('Client ID no numérico da error', !!bad.error, bad);
+
+  s = await call({ type: 'anilistConnect', clientId: ' 12345 ' });
+  check('conectar abre la URL de autorización correcta', __authUrl === 'https://anilist.co/api/v2/oauth/authorize?response_type=token&client_id=12345', __authUrl);
+  check('conectado como TestUser', s.connected && s.user.name === 'TestUser', s);
+  check('Client ID recordado', s.clientId === '12345');
+
+  // Anime que no está en la lista: se añade como "Viendo"
+  await setTab(7, naruto(101));
+  let e = await call({ type: 'anilistEntry' });
+  check('entrada vacía antes de ver', e.status === null && e.progress === 0, e);
+  let w = await call({ type: 'watched' });
+  check('ver ep 101 -> Viendo, progreso 101', w.ok && w.progress === 101 && w.status === 'CURRENT', w);
+  w = await call({ type: 'watched' });
+  check('no se envía dos veces el mismo episodio', w.skipped === 'already' && __mutations.length === 1, w);
+
+  // Volver a ver un episodio anterior no baja el progreso
+  await setTab(7, naruto(50));
+  w = await call({ type: 'watched' });
+  check('ver ep 50 no baja el progreso', w.skipped === 'already' && __list[20].progress === 101, w);
+
+  // Saltarse episodios (p. ej. relleno): sube directo
+  await setTab(7, naruto(107));
+  w = await call({ type: 'watched' });
+  check('ver ep 107 tras saltar relleno -> progreso 107', w.ok && __list[20].progress === 107, w);
+
+  // Último episodio -> Completado
+  await setTab(7, naruto(220));
+  w = await call({ type: 'watched' });
+  check('último episodio -> COMPLETED', w.ok && w.status === 'COMPLETED', w);
+
+  // Reviendo se mantiene en REPEATING
+  __list[154587] = { status: 'REPEATING', progress: 3 };
+  await setTab(8, { token: 1, status: 'ok', info: { series: 'Frieren', episode: 4 }, episode: 4, mal: { malId: 52991, title: 'Frieren' }, intervals: [] });
+  w = await call({ type: 'watched' }, 8);
+  check('"Reviendo" se mantiene', w.ok && w.status === 'REPEATING' && w.progress === 4, w);
+
+  // Ajuste desactivado
+  await chrome.storage.sync.set({ settings: { anilistSync: false } });
+  await setTab(8, { token: 1, status: 'ok', info: { series: 'Frieren', episode: 5 }, episode: 5, mal: { malId: 52991, title: 'Frieren' }, intervals: [] });
+  w = await call({ type: 'watched' }, 8);
+  check('con la sincronización desactivada no actualiza', !!w.skipped && __list[154587].progress === 4, w);
+  await chrome.storage.sync.set({ settings: {} });
+
+  // Token caducado/revocado -> se desconecta
+  chrome.storage.local.data.anilistAuth.token = 'REVOKED';
+  w = await call({ type: 'watched' }, 8);
+  s = await call({ type: 'anilistStatus' });
+  check('token revocado: error claro y queda desconectado', /caducó/.test(w.error || '') && !s.connected, { w, s });
+
+  return { fails: res.filter(r => r.startsWith('FAIL')).length, res };
+};
+</script>
+</body></html>
