@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Carga el panel real de la extensión con datos de ejemplo (para capturas). Uso: popup.html?scene=main|filler -->
+<meta charset="utf-8">
+<script>
+(async () => {
+  const scene = new URLSearchParams(location.search).get('scene') || 'main';
+  const S = {
+    main: {
+      tab: 't-skip', settings: {},
+      state: { status: 'ok', info: { series: 'Sousou no Frieren', episode: 5 }, episode: 5,
+        mal: { malId: 52991, title: 'Frieren: Beyond Journey’s End' },
+        intervals: [{ type: 'op', start: 153, end: 243, source: 'aniskip' }, { type: 'ed', start: 1370, end: 1460, source: 'aniskip' }],
+        filler: { total: 28, filler: 0, mixed: 0, percent: 0, epType: 'c', nextCanon: null } },
+      entry: { status: 'CURRENT', progress: 4, total: 28 }
+    },
+    filler: {
+      tab: 't-filler', settings: { skipFiller: true, marathon: true },
+      state: { status: 'ok', info: { series: 'Naruto', episode: 101 }, episode: 101,
+        mal: { malId: 20, title: 'Naruto' },
+        intervals: [{ type: 'op', start: 90, end: 180, source: 'aniskip' }, { type: 'ed', start: 1290, end: 1380, source: 'aniskip' }],
+        filler: { total: 220, filler: 90, mixed: 3, percent: 41, epType: 'f', nextCanon: 107 } },
+      entry: { status: 'CURRENT', progress: 100, total: 220 }
+    }
+  }[scene];
+  localStorage.setItem('aosTab', S.tab);
+  const mock = `window.chrome = {
+    tabs: { query: async () => [{ id: 1 }] },
+    storage: { sync: { get: async () => ({ settings: ${JSON.stringify(S.settings)} }), set: async () => {} }, onChanged: { addListener() {} } },
+    runtime: { sendMessage: async m => {
+      if (m.type === 'anilistStatus') return { connected: true, user: { name: 'TuUsuario', url: 'https://anilist.co' }, clientId: '12345', redirectUrl: '' };
+      if (m.type === 'anilistEntry') return ${JSON.stringify(S.entry)};
+      return ${JSON.stringify(S.state)};
+    } }
+  };`;
+  let html = await (await fetch('../../anime-op-skipper/popup.html')).text();
+  html = html.replace('<head>', '<head><base href="../../anime-op-skipper/">')
+             .replace(/<script src="(shared|popup)\.js"><\/script>/, m => `<script>${mock}<\/script>` + m);
+  document.open(); document.write(html); document.close();
+})();
+</script>

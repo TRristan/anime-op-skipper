@@ -37,6 +37,21 @@
 
 Funciona en cualquier web con un reproductor de vídeo normal (`<video>`), aunque el reproductor esté dentro de un iframe.
 
+## 📸 Cómo se ve
+
+**Mientras ves el episodio:** salta el opening solo (aviso arriba) y, en modo maratón, al empezar el ending cuenta atrás para pasar al siguiente episodio.
+
+<p align="center"><img src="docs/screenshots/reproductor.png" alt="Aviso de opening saltado y cuenta atrás del modo maratón sobre el reproductor" width="820"></p>
+
+**El panel de la extensión** (al pulsar el icono):
+
+<table align="center"><tr>
+<td align="center"><img src="docs/screenshots/panel.png" alt="Panel: anime detectado, tiempos del opening y progreso en AniList" width="300"><br><sub>Anime detectado, tiempos del opening y tu progreso en AniList</sub></td>
+<td align="center"><img src="docs/screenshots/panel-relleno.png" alt="Panel: aviso de episodio de relleno y siguiente episodio canon" width="300"><br><sub>Episodio de relleno detectado: te lleva al siguiente canon</sub></td>
+</tr></table>
+
+<sub>Capturas de la extensión real sobre una página de demostración (<code>docs/demo/</code>); el reproductor es una imagen de ejemplo.</sub>
+
 ---
 
 ## 📥 Cómo agregar la extensión a Chrome
@@ -122,6 +137,7 @@ anime-op-skipper/     ← la extensión (esta es la carpeta que se carga en Chro
   icons/              iconos PNG y SVG
 logo/                 logo (SVG), conceptos y guía de uso (logo/GUIA-LOGO.md)
 tests/                páginas de prueba en el navegador
+docs/                 capturas del README (docs/screenshots) y páginas de demostración para hacerlas (docs/demo)
 ```
 
 **Pruebas** (sin dependencias; solo PowerShell y Chrome):

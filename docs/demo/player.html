@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- Reproductor de ejemplo con la extensión real (content.js) para capturas: salto del opening + cuenta atrás del modo maratón. -->
+<html lang="es"><head><meta charset="utf-8">
+<title>Sousou no Frieren Episodio 5 - Demo</title>
+<style>
+  body { margin: 0; background: #0b0b12; font: 14px system-ui, sans-serif; color: #e8e8f0; }
+  .bar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 24px; background: #12121c; border-bottom: 1px solid #22222f; font-weight: 700; }
+  .bar span { opacity: .55; font-weight: 400; }
+  .player { position: relative; margin: 20px auto 0; width: 1100px; height: 619px; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(180deg, #2b2d6b 0%, #6b4fa1 38%, #e58aa8 66%, #f7c79a 100%); }
+  .sun { position: absolute; left: 62%; top: 52%; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(#fff4d6, #ffc18a 60%, transparent 72%); }
+  .m1, .m2 { position: absolute; bottom: 0; left: 0; right: 0; }
+  .m1 { height: 52%; } .m2 { height: 40%; }
+  .m1 { background: #4a3a78; clip-path: polygon(0 100%, 0 55%, 14% 30%, 27% 60%, 41% 20%, 58% 65%, 72% 35%, 88% 62%, 100% 40%, 100% 100%); }
+  .m2 { background: #2e2550; clip-path: polygon(0 100%, 0 75%, 20% 52%, 35% 78%, 52% 50%, 68% 80%, 84% 58%, 100% 76%, 100% 100%); }
+  .star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .8; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; }
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 20px 14px; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+  .track { position: relative; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; width: 94%; border-radius: 3px; background: #ff5c8a; }
+  .track b { position: absolute; top: -1px; height: 7px; background: rgba(139,92,246,.9); border-radius: 2px; }
+  .row { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; opacity: .9; }
+  h1 { width: 1100px; margin: 16px auto 0; font-size: 20px; }
+  h1 + p { width: 1100px; margin: 4px auto; opacity: .6; }
+</style></head>
+<body>
+<div class="bar">▶ AnimeDemo <span>· web de ejemplo</span></div>
+<div class="player">
+  <div class="sun"></div><div class="m1"></div><div class="m2"></div>
+  <i class="star" style="left:12%;top:10%"></i><i class="star" style="left:30%;top:18%"></i><i class="star" style="left:48%;top:8%"></i>
+  <i class="star" style="left:77%;top:14%"></i><i class="star" style="left:90%;top:24%"></i><i class="star" style="left:22%;top:30%"></i>
+  <video id="v"></video>
+  <div class="controls">
+    <div class="track"><b style="left:10.5%;width:6.2%"></b><b style="left:93.8%;width:6.2%"></b><i></i></div>
+    <div class="row"><span>▶ ⏭ 🔊 &nbsp; 22:50 / 24:20</span><span>⚙ ⛶</span></div>
+  </div>
+</div>
+<h1>Sousou no Frieren · Episodio 5</h1>
+<p>Página de demostración: el reproductor es una imagen de ejemplo.</p>
+<script>
+window.chrome = {
+  runtime: { sendMessage: async m => (m.type === 'getState' || m.type === 'pageInfo') ? {
+      token: 1, status: 'ok', info: { series: 'Sousou no Frieren', episode: 5 }, episode: 5, mal: { malId: 52991, title: 'Frieren' },
+      intervals: [{ type: 'op', start: 153, end: 243, source: 'aniskip' }, { type: 'ed', start: 1370, end: 1460, source: 'aniskip' }],
+      filler: null } : true,
+    onMessage: { addListener() {} } },
+  storage: { sync: { get: async () => ({ settings: { marathon: true, marathonCountdown: 5 } }) }, onChanged: { addListener() {} } }
+};
+const v = document.getElementById('v');
+let t = 0;
+Object.defineProperty(v, 'duration', { get: () => 1460 });
+Object.defineProperty(v, 'readyState', { get: () => 4 });
+Object.defineProperty(v, 'paused', { get: () => false });
+Object.defineProperty(v, 'currentTime', { get: () => t, set: x => { t = x; } });
+</script>
+<script src="../../anime-op-skipper/shared.js"></script>
+<script src="../../anime-op-skipper/content.js"></script>
+<script>
+const tick = at => { t = at; v.dispatchEvent(new Event('timeupdate')); };
+setTimeout(() => tick(160), 400);    // entra en el opening → lo salta (aviso arriba)
+setTimeout(() => tick(1371), 900);   // empieza el ending → cuenta atrás del maratón
+</script>
+</body></html>
