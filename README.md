@@ -15,6 +15,13 @@
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-555">
 </p>
 
+<p align="center">
+  <a href="https://github.com/TRristan/anime-op-skipper/releases/latest/download/anime-op-skipper.zip">
+    <img alt="Descargar la extensión (ZIP)" src="https://img.shields.io/badge/%E2%AC%87%20Descargar%20la%20extensi%C3%B3n-ZIP-ff5c8a?style=for-the-badge">
+  </a>
+  <br><sub>Luego sigue los pasos de <a href="#-cómo-agregar-la-extensión-a-chrome">cómo agregarla a Chrome</a> (2 minutos, sin git).</sub>
+</p>
+
 ---
 
 ## ✨ Qué hace
@@ -36,17 +43,16 @@ Funciona en cualquier web con un reproductor de vídeo normal (`<video>`), aunqu
 
 La extensión todavía no está en la Chrome Web Store, así que se instala en "modo desarrollador". Es seguro y solo se hace una vez.
 
-1. **Descarga el código.** En esta página de GitHub, pulsa el botón verde **`<> Code`** → **Download ZIP**.
-   *(O, si usas git: `git clone` de este repositorio.)*
-2. **Descomprime el ZIP** en una carpeta que no vayas a borrar (por ejemplo, en *Documentos*).
+1. **[⬇ Descarga la extensión (anime-op-skipper.zip)](https://github.com/TRristan/anime-op-skipper/releases/latest/download/anime-op-skipper.zip)**. Al pulsar el enlace se descarga directamente; no hace falta cuenta de GitHub ni git.
+2. **Descomprime el ZIP** (clic derecho → *Extraer todo…*) en una carpeta que no vayas a borrar, por ejemplo en *Documentos*. Saldrá una carpeta llamada **`anime-op-skipper`**.
 3. Abre Chrome y escribe en la barra de direcciones: `chrome://extensions`
 4. Activa **Modo de desarrollador** (interruptor arriba a la derecha).
-5. Pulsa **Cargar descomprimida** y elige la carpeta **`anime-op-skipper`** que está dentro de lo que descomprimiste (la que contiene el archivo `manifest.json`).
+5. Pulsa **Cargar descomprimida** y elige la carpeta **`anime-op-skipper`** (la que contiene el archivo `manifest.json`).
 6. Pulsa el icono de la pieza de puzle 🧩 de la barra de Chrome y fija **Anime OP Skipper** para tener el icono a mano.
 
 ¡Listo! Abre un episodio de anime y la extensión empezará a funcionar.
 
-> **Actualizar:** descarga la versión nueva, sustituye los archivos de la carpeta y pulsa ↻ en la tarjeta de la extensión en `chrome://extensions`.
+> **Actualizar:** vuelve a descargar el [ZIP](https://github.com/TRristan/anime-op-skipper/releases/latest/download/anime-op-skipper.zip) (siempre es la última versión), sustituye los archivos de la carpeta `anime-op-skipper` por los nuevos y pulsa ↻ en la tarjeta de la extensión en `chrome://extensions`. Al usar la misma carpeta, se conservan tus ajustes y tu conexión con AniList.
 > Funciona igual en Edge, Brave, Opera y otros navegadores basados en Chromium (`edge://extensions`, `brave://extensions`…).
 
 ---
